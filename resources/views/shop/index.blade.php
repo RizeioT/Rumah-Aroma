@@ -4,7 +4,11 @@
 @section('content')
 @php
     $maxCount = max(1, (int) $categories->max('products_count'));
-    $filtered = request()->hasAny(['q', 'category', 'gender', 'min', 'max', 'sort']);
+    // Pencarian (q) berasal dari navbar, jadi tidak dihitung sebagai filter.
+    $filtered = collect(['category', 'gender', 'min', 'max', 'sort'])->contains(fn ($key) => request()->filled($key));
+    $search = request()->filled('q') ? request('q') : null;
+    // Filter yang tetap dipakai saat botol aroma diklik.
+    $keep = collect(request()->only(['q', 'gender', 'min', 'max', 'sort']))->filter(fn ($v) => filled($v))->all();
 @endphp
 
 <section class="hero">
@@ -13,7 +17,7 @@
         <p>Tinggi cairan di tiap botol menunjukkan banyaknya pilihan dalam keluarga aroma itu. Pilih satu untuk mulai menyaring.</p>
     </div>
     <div class="vials" aria-label="Keluarga aroma">
-        <a class="vial {{ request('category') ? '' : 'active' }}" href="{{ route('shop.index') }}" style="--c: var(--ink); --h: 100%">
+        <a class="vial {{ request('category') ? '' : 'active' }}" href="{{ route('shop.index', $keep) }}" style="--c: var(--ink); --h: 100%">
             <span class="cap"></span>
             <span class="glass"><span class="liquid"></span></span>
             <span class="vial-name">Semua</span>
@@ -21,7 +25,7 @@
         </a>
         @foreach ($categories as $c)
             <a class="vial {{ request('category') === $c->slug ? 'active' : '' }}"
-               href="{{ route('shop.index', ['category' => $c->slug]) }}"
+               href="{{ route('shop.index', $keep + ['category' => $c->slug]) }}"
                style="--c: {{ $c->color }}; --h: {{ max(18, round($c->products_count / $maxCount * 100)) }}%">
                 <span class="cap"></span>
                 <span class="glass"><span class="liquid"></span></span>
@@ -33,22 +37,12 @@
 </section>
 
 <form method="GET" action="{{ route('shop.index') }}" class="filters card">
-    <div class="f-q">
-        <label for="q">Cari</label>
-        <div class="input-icon">
-            @include('partials.icon', ['name' => 'search'])
-            <input id="q" name="q" value="{{ request('q') }}" placeholder="Merek, nama, atau notes">
-        </div>
-    </div>
-    <div class="f-aroma">
-        <label for="category">Aroma</label>
-        <select id="category" name="category">
-            <option value="">Semua</option>
-            @foreach ($categories as $c)
-                <option value="{{ $c->slug }}" @selected(request('category') === $c->slug)>{{ $c->name }}</option>
-            @endforeach
-        </select>
-    </div>
+    @if ($search !== null)
+        <input type="hidden" name="q" value="{{ $search }}">
+    @endif
+    @if (request()->filled('category'))
+        <input type="hidden" name="category" value="{{ request('category') }}">
+    @endif
     <div class="f-gender">
         <label for="gender">Untuk</label>
         <select id="gender" name="gender">
@@ -77,7 +71,7 @@
     </div>
     <div class="f-actions">
         @if ($filtered)
-            <a class="icon-btn" href="{{ route('shop.index') }}" title="Atur ulang filter" aria-label="Atur ulang filter">
+            <a class="icon-btn" href="{{ route('shop.index', $search !== null ? ['q' => $search] : []) }}" title="Atur ulang filter" aria-label="Atur ulang filter">
                 @include('partials.icon', ['name' => 'x'])
             </a>
         @endif
@@ -88,13 +82,20 @@
     </div>
 </form>
 
+<p class="result-count">
+    {{ $products->total() }} parfum
+    @if ($search !== null)
+        untuk “{{ $search }}”
+        &middot; <a href="{{ route('shop.index', request()->except(['q', 'page'])) }}">Hapus pencarian</a>
+    @endif
+</p>
+
 @if ($products->isEmpty())
     <div class="empty">
         <p>Tidak ada parfum yang cocok dengan filter ini.</p>
         <a class="btn ghost" href="{{ route('shop.index') }}">Hapus filter</a>
     </div>
 @else
-    <p class="result-count">{{ $products->total() }} parfum</p>
     <div class="products">
         @foreach ($products as $product)
             @include('partials.product-card', ['product' => $product])

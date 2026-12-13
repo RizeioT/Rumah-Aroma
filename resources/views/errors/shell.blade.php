@@ -8,13 +8,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/footer.css') }}">
 </head>
 <body>
 {{-- Halaman error sengaja berdiri sendiri (tanpa sesi atau database), supaya tetap tampil
      walaupun error terjadi sebelum sesi dimulai, misalnya pada URL yang tidak ada. --}}
 <header class="site-header">
     <div class="wrap">
-        <a class="logo" href="{{ route('shop.index') }}">Rumah Aroma</a>
+        <a class="logo" href="{{ route('home') }}">Rumah Aroma</a>
     </div>
 </header>
 
@@ -41,11 +42,6 @@
     </div>
 </main>
 
-<footer class="site-footer">
-    <div class="wrap">
-        <strong>Rumah Aroma</strong>
-        <span>Proyek tugas Web II (Laravel). Harga dan stok adalah data contoh.</span>
-    </div>
-</footer>
+@include('partials.footer', ['minimal' => true])
 </body>
 </html>

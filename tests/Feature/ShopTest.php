@@ -15,7 +15,7 @@ class ShopTest extends TestCase
         $this->makeProduct(['brand' => 'Zephyr', 'name' => 'Alpha']);
         $this->makeProduct(['brand' => 'Quartz', 'name' => 'Beta']);
 
-        $this->get('/')->assertOk()->assertSee('Zephyr')->assertSee('Quartz');
+        $this->get(route('shop.index'))->assertOk()->assertSee('Zephyr')->assertSee('Quartz');
     }
 
     public function test_catalog_search_matches_brand(): void
@@ -82,15 +82,15 @@ class ShopTest extends TestCase
         $this->get(route('shop.index', ['sort' => 'mahal']))->assertSeeInOrder(['Quartz', 'Zephyr']);
     }
 
-    public function test_catalog_paginates_nine_per_page(): void
+    public function test_catalog_paginates_twelve_per_page(): void
     {
-        for ($i = 1; $i <= 10; $i++) {
+        for ($i = 1; $i <= 13; $i++) {
             $this->makeProduct(['brand' => sprintf('Merek%02d', $i)]);
         }
 
         // Urutan default: terbaru dulu, jadi Merek01 jatuh ke halaman 2.
-        $this->get('/')->assertSee('Merek10')->assertDontSee('Merek01');
-        $this->get('/?page=2')->assertSee('Merek01')->assertDontSee('Merek10');
+        $this->get(route('shop.index'))->assertSee('Merek13')->assertDontSee('Merek01');
+        $this->get(route('shop.index', ['page' => 2]))->assertSee('Merek01')->assertDontSee('Merek13');
     }
 
     public function test_catalog_shows_empty_state(): void

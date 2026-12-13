@@ -24,10 +24,15 @@
         @if (count($product->notes_list))
             <dl class="pyramid">
                 @foreach ($product->notes_list as [$tier, $items])
+                    @php $noteNames = preg_split('/\s*,\s*/', $items, -1, PREG_SPLIT_NO_EMPTY); @endphp
                     <div>
                         <span class="tier-bar" style="--w: {{ round($loop->iteration / $loop->count * 100) }}%; --c: {{ $product->category->color }}" aria-hidden="true"></span>
                         <dt>{{ $tier }}</dt>
-                        <dd>{{ $items }}</dd>
+                        <dd class="note-chips">
+                            @foreach ($noteNames as $note)
+                                <a class="note-chip" href="{{ route('shop.index', ['q' => $note]) }}" title="Cari parfum dengan note {{ $note }}">{{ $note }}</a>
+                            @endforeach
+                        </dd>
                     </div>
                 @endforeach
             </dl>

@@ -66,12 +66,13 @@ class SeedTest extends TestCase
         }
     }
 
-    public function test_seeded_catalog_and_pages_render(): void
+    public function test_seeded_catalog_home_and_pages_render(): void
     {
         $this->seed();
         $product = Product::firstOrFail();
 
-        $this->get('/')->assertOk()->assertSee('Parfum asli');
+        $this->get(route('shop.index'))->assertOk()->assertSee('Parfum asli');
+        $this->get('/')->assertOk()->assertDontSee('Pilihan unggulan')->assertSee('Baru ditambahkan');
         $this->get(route('shop.show', $product))->assertOk();
         $this->get(route('login'))->assertOk();
         $this->get(route('register'))->assertOk();

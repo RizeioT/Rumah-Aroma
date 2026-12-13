@@ -6,13 +6,15 @@ use App\Http\Controllers\Admin\OrderController as AdminOrderController;
 use App\Http\Controllers\Admin\ProductController as AdminProductController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CartController;
+use App\Http\Controllers\HomeController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\ShopController;
 use App\Http\Middleware\AdminOnly;
 use Illuminate\Support\Facades\Route;
 
 // Toko
-Route::get('/', [ShopController::class, 'index'])->name('shop.index');
+Route::get('/', [HomeController::class, 'index'])->name('home');
+Route::get('/katalog', [ShopController::class, 'index'])->name('shop.index');
 Route::get('/produk/{product}', [ShopController::class, 'show'])->name('shop.show');
 
 // Keranjang (session)
